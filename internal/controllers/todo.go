@@ -130,7 +130,13 @@ func (c *TodoController) GetTodo(w http.ResponseWriter, r *http.Request) {
 		utils.WriteError(w, http.StatusUnauthorized, "Unauthorized")
 		return
 	}
+
+	// get and verify todo id
 	id := r.PathValue("todo_id")
+	if err := utils.Validate(id); err != nil {
+		utils.WriteError(w, http.StatusBadRequest, "Invalid todo_id")
+		return
+	}
 
 	// find todo by id
 	todo, err := c.TodoRepo.FindOne(id, claims.UserID)
@@ -209,7 +215,13 @@ func (c *TodoController) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 		utils.WriteError(w, http.StatusUnauthorized, "Unauthorized")
 		return
 	}
+
+	// get and verify todo id
 	id := r.PathValue("todo_id")
+	if err := utils.Validate(id); err != nil {
+		utils.WriteError(w, http.StatusBadRequest, "Invalid todo_id")
+		return
+	}
 
 	var body struct {
 		Title       string  `json:"title" validate:"required"`
@@ -265,7 +277,13 @@ func (c *TodoController) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 		utils.WriteError(w, http.StatusUnauthorized, "Unauthorized")
 		return
 	}
+
+	// get and verify todo id
 	id := r.PathValue("todo_id")
+	if err := utils.Validate(id); err != nil {
+		utils.WriteError(w, http.StatusBadRequest, "Invalid todo_id")
+		return
+	}
 
 	// find todo by id
 	todo, err := c.TodoRepo.FindOne(id, claims.UserID)
@@ -302,11 +320,14 @@ func (c *TodoController) DeleteTodos(w http.ResponseWriter, r *http.Request) {
 		utils.WriteError(w, http.StatusBadRequest, "ids required")
 		return
 	}
-	ids := strings.Split(idsStr, ",")
+	ids := strings.SplitSeq(idsStr, ",")
 
 	// delete each todo
-	for _, id := range ids {
-		id = strings.TrimSpace(id)
+	for id := range ids {
+		if err := utils.Validate(id); err != nil {
+			utils.WriteError(w, http.StatusBadRequest, "Invalid todo_id")
+			return
+		}
 		_ = c.TodoRepo.Delete(id, claims.UserID)
 	}
 
